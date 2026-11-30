@@ -1,0 +1,5 @@
+case,feasible,rules_broken,annual_energy_cost_usd,facility_peak_mw,site_draw_at_caiso_peak_mw,avg_draw_in_top1pct_hours_mw,energy_mwh,note
+1_baseline,True,none,670495.072,88.629,79.003,86.157,14312.459,
+2_lowest_cost,True,none,653402.973,100.0,69.177,75.648,14312.459,
+3_lowest_peak,True,none,672008.531,85.193,85.193,85.193,14312.459,
+4_smaller_connection,False,,,,,,,infeasible

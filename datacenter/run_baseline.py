@@ -1,8 +1,4 @@
-"""Generate baseline load for both scenarios: CSVs, summary table, plots.
-
-Usage:  python3 datacenter/run_baseline.py
-Writes to ./outputs/
-"""
+"""Summarize and plot the training baseline (Case 1).  Run from repo root: python3 datacenter/run_baseline.py"""
 from pathlib import Path
 
 import matplotlib
@@ -11,72 +7,40 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from load_model import HOURS_PER_YEAR, SCENARIOS, build_scenario, validate
+from baseline import load_baseline
 
 OUT = Path(__file__).resolve().parent.parent / "outputs"
 OUT.mkdir(exist_ok=True)
 
-COLORS = {"fixed": "#355C7D", "flex": "#E08A1E"}
-
-
-def plot_week(name, hourly, cfg, start="2025-01-13"):
-    wk = hourly.loc[start : pd.Timestamp(start) + pd.Timedelta(days=7, hours=-1)]
-    fig, ax = plt.subplots(figsize=(10, 4))
-    ax.stackplot(
-        wk.index,
-        wk["fixed_mw"],
-        wk["flex_mw"],
-        colors=[COLORS["fixed"], COLORS["flex"]],
-        labels=["Fixed (latency-sensitive)", "Movable (arrives as batch jobs)"],
-    )
-    ax.axhline(cfg.cap_mw, color="crimson", ls="--", lw=1.2, label=f"{cfg.cap_mw:.0f} MW cap")
-    ax.axhline(85, color="gray", ls=":", lw=1.2, label="85 MW cap")
-    ax.set_ylim(0, 110)
-    ax.set_ylabel("Facility draw (MW)")
-    ax.set_title(f"{name.title()} data center: baseline week (run-as-arrived)")
-    ax.legend(loc="lower right", ncol=2, fontsize=8)
-    fig.autofmt_xdate()
-    fig.tight_layout()
-    fig.savefig(OUT / f"baseline_week_{name}.png", dpi=150)
-    plt.close(fig)
-
-
-def plot_profiles(results):
-    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
-    for name, (hourly, cfg) in results.items():
-        by_hod = hourly["baseline_mw"].groupby(hourly.index.hour).mean()
-        axes[0].plot(by_hod.index, by_hod.values, label=name.title(), lw=2)
-        dur = hourly["baseline_mw"].sort_values(ascending=False).to_numpy()
-        axes[1].plot(range(len(dur)), dur, label=name.title(), lw=2)
-    axes[0].set_title("Average day")
-    axes[0].set_xlabel("Hour of day")
-    axes[0].set_ylabel("MW")
-    axes[1].set_title("Load duration curve")
-    axes[1].set_xlabel("Hours (sorted)")
-    for ax in axes:
-        ax.axhline(100, color="crimson", ls="--", lw=1)
-        ax.axhline(85, color="gray", ls=":", lw=1)
-        ax.set_ylim(0, 110)
-        ax.legend()
-    fig.tight_layout()
-    fig.savefig(OUT / "baseline_profiles.png", dpi=150)
-    plt.close(fig)
-
 
 def main():
-    rows, results = [], {}
-    for name, cfg in SCENARIOS.items():
-        hourly, jobs = build_scenario(cfg, HOURS_PER_YEAR)
-        stats = validate(hourly, jobs, cfg)
-        hourly.to_csv(OUT / f"baseline_hourly_{name}.csv")
-        jobs.to_csv(OUT / f"flex_jobs_{name}.csv", index=False)
-        plot_week(name, hourly, cfg)
-        results[name] = (hourly, cfg)
-        rows.append({"scenario": name, **stats})
-    plot_profiles(results)
-    summary = pd.DataFrame(rows).set_index("scenario").round(3)
-    summary.to_csv(OUT / "baseline_summary.csv")
-    print(summary.T.to_string())
+    b = load_baseline()
+    loc = b.index.tz_convert("America/Los_Angeles")
+    f = b["facility_mw"]
+    summary = pd.Series({
+        "hours": len(b), "mean_mw": f.mean(), "peak_mw": f.max(), "min_mw": f.min(),
+        "load_factor": f.mean() / f.max(), "flex_share_of_energy": b["flex_mw"].sum() / f.sum(),
+        "mean_flex_mw": b["flex_mw"].mean(), "hours_over_85": int((f > 85).sum()), "hours_over_100": int((f > 100).sum()),
+    }).round(3)
+    summary.to_csv(OUT / "baseline_summary.csv", header=["training_2025"])
+    print(summary.to_string())
+
+    wk = b.iloc[24 * 229 : 24 * 236]  # a week in mid-August (local), the 2025 CAISO peak period
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.stackplot(wk.index.tz_convert("America/Los_Angeles"), wk["fixed_mw"], wk["flex_mw"],
+                 colors=["#355C7D", "#E08A1E"], labels=["Fixed", "Flexible (eligible to defer)"])
+    ax.axhline(100, color="crimson", ls="--", label="100 MW cap")
+    ax.axhline(85, color="gray", ls=":", label="85 MW cap")
+    ax.set_ylim(0, 110); ax.set_ylabel("Facility draw (MW)")
+    ax.set_title("Training data center baseline, one week in August 2025 (Pacific time)")
+    ax.legend(loc="lower right", ncol=2, fontsize=8); fig.autofmt_xdate(); fig.tight_layout()
+    fig.savefig(OUT / "baseline_week_training.png", dpi=150); plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(10, 3.6))
+    ax.plot(b.index.tz_convert("America/Los_Angeles"), f.rolling(24).mean(), lw=1)
+    ax.axhline(85, color="gray", ls=":"); ax.axhline(100, color="crimson", ls="--")
+    ax.set_ylim(0, 110); ax.set_ylabel("MW (24 h average)"); ax.set_title("Baseline facility draw, full year")
+    fig.tight_layout(); fig.savefig(OUT / "baseline_year_training.png", dpi=150); plt.close(fig)
 
 
 if __name__ == "__main__":
