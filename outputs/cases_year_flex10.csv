@@ -1,0 +1,5 @@
+case,feasible,rules_broken,annual_energy_cost_usd,facility_peak_mw,site_draw_at_caiso_peak_mw,avg_draw_in_top1pct_hours_mw,energy_mwh,note
+1_baseline,True,none,27833773.163,91.752,79.003,87.084,728636.22,
+2_lowest_cost,True,none,27155197.651,100.0,74.09,81.557,728636.22,
+3_lowest_peak,True,none,27483698.583,87.119,74.09,83.46,728636.22,
+4_smaller_connection,False,,,,,,,infeasible: fixed load alone exceeds the cap or peak limit

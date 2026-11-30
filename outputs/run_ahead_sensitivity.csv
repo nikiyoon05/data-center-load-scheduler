@@ -1,0 +1,9 @@
+run_ahead_days,case,feasible,annual_energy_cost_usd,facility_peak_mw,site_draw_at_caiso_peak_mw,avg_draw_in_top1pct_hours_mw,energy_mwh
+0.0,min_cost,True,26724029.09,100.0,69.18,76.85,728636.22
+0.25,min_cost,True,26691509.64,100.0,69.18,76.59,728636.22
+0.5,min_cost,True,26675494.92,100.0,69.18,76.31,728636.22
+1.0,min_cost,True,26659732.44,100.0,69.18,76.13,728636.22
+0.0,min_peak,True,27164264.06,90.57,69.18,79.02,728636.22
+0.25,min_peak,True,27401806.92,86.91,69.18,81.15,728636.22
+0.5,min_peak,True,27438723.26,86.41,69.18,82.59,728636.22
+1.0,min_peak,True,27448819.0,86.2,69.18,83.11,728636.22

@@ -1,0 +1,3 @@
+schedule,energy_cost,grid_mwh,gen_mwh,capacity_mw,capital_cost,total_cost,co2_t
+baseline,30513354.01,0.0,728636.22,101.95,24706546.04,55219900.05,320696.63
+optimized (min peak),30513354.01,0.0,728636.22,95.78,23211701.44,53725055.44,320696.63

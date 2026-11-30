@@ -72,13 +72,13 @@ def main():
     ap.add_argument("--flex", type=float, default=config.FLEX_SHARE)
     a = ap.parse_args()
     d = load_inputs(a.flex)
-    tag, stress, peak_time = "year", None, None
+    tag, stress, peak_time = ("year" if a.flex == config.FLEX_SHARE else f"year_flex{round(a.flex*100)}"), None, None
     if a.week:
         start = pd.Timestamp(a.week, tz="America/Los_Angeles").tz_convert("UTC")
         d_full = d
         d = d.loc[start : start + pd.Timedelta(hours=167)]
         assert len(d) == 168, "week window outside 2025"
-        tag = f"week_{a.week}"
+        tag = f"week_{a.week}" + ("" if a.flex == config.FLEX_SHARE else f"_flex{round(a.flex*100)}")
         # stress hours and the CAISO peak are defined on the full year, then restricted to the window
         stress = pd.Series(stress_mask(d_full), index=d_full.index).loc[d.index].to_numpy()
         peak_time = d_full["caiso_demand_mw"].idxmax()

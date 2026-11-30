@@ -96,7 +96,7 @@ Where the spreadsheet is silent (it has no deadlines), the doc's values are used
 | Daily backlog | at most half a day's flexible energy behind at each Pacific-time midnight | Doc (assumed, citing Google) |
 | Weekly backlog | at most 10% of a week's flexible energy behind at each Sunday midnight | Doc (assumed, citing Meta Llama 3 reliability figures) |
 | Monthly catch-up | fully caught up at the end of each Pacific-time month | Doc (**assumed**) |
-| Run-ahead | never more than one day's flexible energy ahead of baseline | Doc (**assumed**) |
+| Run-ahead | never more than one day's flexible energy ahead of baseline | Doc (**assumed**). Cost savings barely depend on it ($1.11M with none, $1.17M with one day), but peak reduction does (90.6 MW vs 86.2 MW); see RESULTS.md section 4 |
 | Year end | total flexible energy preserved | Plan |
 | Site cap | fixed + flexible ≤ 100 MW (85 MW in Case 4) | Plan |
 
