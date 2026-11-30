@@ -1,0 +1,3 @@
+scenario,hours,mean_mw,peak_mw,min_mw,load_factor,flex_share_actual,jobs,hours_over_85,hours_over_100
+inference,8760,70.0,99.606,44.261,0.703,0.2,8756,1077,0
+training,8760,76.0,96.312,59.716,0.789,0.2,8754,383,0
