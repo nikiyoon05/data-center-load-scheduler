@@ -6,6 +6,12 @@ and how small a grid connection could it accept? Hourly model, all of 2025 (8,76
 **Start here:** [RESULTS.md](RESULTS.md) (findings) · [ASSUMPTIONS.md](ASSUMPTIONS.md) (every assumption and its source) ·
 [datacenter/config.py](datacenter/config.py) (every tunable parameter).
 
+> **"20% flexible" means two different things; read this before quoting a number.**
+> The model's `FLEX_SHARE = 0.20` is 20% of the *active training draw above the 16 MW idle floor* (Ago's spreadsheet definition). That is
+> **13.2% of the site's total energy** (about 11 MW of a 83 MW average). The team plan's "20% flexible" could instead mean 20% of *all* energy.
+> That reading is almost exactly the `--flex 0.30` run (19.8% of energy), so results for it are already in the sensitivity tables.
+> Flex share 10 / 20 / 30% = 6.6 / 13.2 / 19.8% of total energy. Ago should confirm which definition the poster uses.
+
 ## How it works, in short
 
 ```
@@ -42,8 +48,8 @@ python3 -m unittest discover -s datacenter        # 23 tests
 python3 datacenter/cases.py                       # four cases, full year (about 8 min)  -> outputs/cases_year.csv
 python3 datacenter/cases.py --week 2025-08-18     # one-week test run (seconds)
 python3 datacenter/cases.py --flex 0.30           # different flexible share
-python3 datacenter/cap_sweep.py --flex 0.20       # cost vs connection cap
-python3 datacenter/run_setups.py                  # hybrid and islanded
+python3 datacenter/cap_sweep.py --flex 0.20       # cost vs connection cap (also 0.10, 0.30)
+python3 datacenter/run_setups.py --flex 0.20      # hybrid and islanded (about 25 min per share)
 python3 datacenter/run_ahead_sweep.py             # sensitivity to the run-ahead rule
 python3 datacenter/make_figures.py                # poster figures -> outputs/fig*.png
 python3 datacenter/fetch_caiso.py                 # re-download CAISO data (needs internet, about 5 min)

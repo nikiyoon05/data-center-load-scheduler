@@ -2,7 +2,9 @@
 
 All numbers are for a hypothetical 100 MW **training-only** data center in California, hour by hour for 2025, using the **synthetic** baseline load
 in `data/training_baseline_2025.csv` and **real** 2025 CAISO day-ahead prices (NP15 hub) and demand. Cost is **wholesale energy only**.
-Flexible share = 20% of active training draw above the idle floor (about 11 MW, 13.2% of all energy) unless stated.
+Flexible share = 20% of active training draw above the idle floor (about 11 MW, **13.2% of all energy**) unless stated.
+**Two readings of "20% flexible":** 20% of active draw above the idle floor (the model's default, 13.2% of all energy) or 20% of *all* site energy.
+The second is almost exactly the 30% run below (19.8% of all energy). So 10 / 20 / 30% in these tables = 6.6 / 13.2 / 19.8% of total energy.
 Read [ASSUMPTIONS.md](ASSUMPTIONS.md) before quoting any of this: the load and the flexibility rules are assumptions.
 
 Source files for every table are in `outputs/` (named below). Re-running the scripts in the [README](README.md) regenerates them.
@@ -33,24 +35,32 @@ Source files for every table are in `outputs/` (named below). Re-running the scr
 
 `outputs/cases_year_flex10.csv`, `cases_year.csv`, `cases_year_flex30.csv`; figure `outputs/fig2_savings_vs_flex.png`
 
-| Flexible share | Savings, Case 2 vs baseline | Lowest feasible peak (Case 3) | Draw at CAISO peak, Case 2 | 85 MW feasible? |
+| Flexible share (% of energy) | Savings, Case 2 vs baseline | Lowest feasible peak (Case 3) | Draw at CAISO peak, Case 2 | 85 MW feasible? |
 |---|---|---|---|---|
-| 10% | $0.68M (2.4%) | 87.1 MW | 74.1 MW | No |
-| 20% | $1.17M (4.2%) | 86.2 MW | 69.2 MW | No |
-| 30% | $1.41M (5.1%) | 85.9 MW | 64.3 MW | No |
+| 10% (6.6%) | $0.68M (2.4%) | 87.1 MW | 74.1 MW | No |
+| 20% (13.2%) | $1.17M (4.2%) | 86.2 MW | 69.2 MW | No |
+| 30% (19.8%) | $1.41M (5.1%) | 85.9 MW | 64.3 MW | No |
 
 Savings show diminishing returns: the first 10% captures about half of the 30% savings. This is consistent with the deck's hypothesis that a small flexible share captures most of the value.
 Even at 30% the smallest feasible connection is 85.9 MW.
 
-## 3. Cost vs. connection cap (20% flexible)
+## 3. Cost vs. connection cap
 
-`outputs/cap_sweep_flex20.csv`; figure `outputs/fig3_cost_vs_cap.png` (only the 20% curve was run)
+`outputs/cap_sweep_flex10.csv`, `_flex20.csv`, `_flex30.csv`; figure `outputs/fig3_cost_vs_cap.png`. The 20% table is below; the other shares are in the table after it.
 
 | Cap | 85 | 86 | 86.5 | 87 | 88 | 90 | 92 | 95 | 100 |
 |---|---|---|---|---|---|---|---|---|---|
 | Annual cost ($M) | infeasible | infeasible | 27.42 | 27.37 | 27.29 | 27.15 | 27.03 | 26.87 | 26.66 |
 
-Extra cost versus the 100 MW case: $0.21M at 95 MW, $0.37M at 92 MW, $0.49M at 90 MW, $0.76M at 86.5 MW.
+Annual cost ($M) by flexible share and cap (blank = infeasible):
+
+| Cap (MW) | 86 | 86.5 | 88 | 90 | 92 | 95 | 100 |
+|---|---|---|---|---|---|---|---|
+| 10% flexible | | | 27.43 | 27.34 | 27.27 | 27.19 | 27.16 |
+| 20% flexible | | 27.42 | 27.29 | 27.15 | 27.03 | 26.87 | 26.66 |
+| 30% flexible | 27.42 | 27.35 | 27.20 | 27.04 | 26.89 | 26.70 | 26.43 |
+
+Extra cost versus the 100 MW case (20% flexible): $0.21M at 95 MW, $0.37M at 92 MW, $0.49M at 90 MW, $0.76M at 86.5 MW.
 Even at a 92 MW cap (just above the baseline's own 91.8 MW peak) the schedule still saves about $0.8M versus the baseline.
 
 ## 4. How much depends on the run-ahead rule?
@@ -86,6 +96,18 @@ the smaller-connection result depends on being allowed to run some work early.
   CO2 rises from 31,230 to 42,265 t because the plant runs more.
 * Scheduling saves about $1.17M a year at every plant size (it works on the same flexible load).
 
+## 5b. Hybrid at other flexible shares
+
+`outputs/setups_hybrid_flex10.csv`, `_flex30.csv`. Total cost ($M, optimized schedule, plant plus grid):
+
+| Flexible share | 0 MW plant | 20 MW plant, 100 MW grid | 20 MW plant, 85 MW grid | 40 MW plant, 100 MW grid | 40 MW plant, 85 MW grid |
+|---|---|---|---|---|---|
+| 10% | 27.16 | 31.33 | 31.73 | 35.51 | 35.91 |
+| 20% | 26.66 | 30.84 | 31.54 | 35.02 | 35.72 |
+| 30% | 26.43 | 30.61 | 31.40 | 34.79 | 35.58 |
+
+The 85 MW grid limit stays infeasible with no plant at every share, and feasible with a 20 MW plant. Its extra cost over a 100 MW limit is $0.40M, $0.70M and $0.79M at 10%, 20% and 30%: the more flexible the site, the more it loses by being squeezed. The plant never pays for itself on energy cost at any share.
+
 ## 6. Islanded setup (no grid, 20% flexible)
 
 `outputs/setups_islanded_flex20.csv`. Plant sized to peak ÷ 0.90 availability; no reserve margin beyond that.
@@ -98,7 +120,7 @@ the smaller-connection result depends on being allowed to run some work early.
 | **Total annual cost** | **$55.22M** | **$53.73M** (saves $1.49M, 2.7%) |
 | CO2 | 320,697 t | 320,697 t |
 
-With no grid price to chase, flexibility only shrinks the plant. Islanded cost is about twice the grid-dependent cost here, because fuel costs more than grid power on average and the whole plant must be paid for.
+Plant size needed by flexible share: 97.0 MW (10%), 95.8 MW (20%), 95.0 MW (30%) versus 102.0 MW baseline; total cost $53.97M, $53.73M, $53.65M versus $55.22M (`setups_islanded_flex10.csv`, `_flex30.csv`). With no grid price to chase, flexibility only shrinks the plant. Islanded cost is about twice the grid-dependent cost here, because fuel costs more than grid power on average and the whole plant must be paid for.
 This excludes the cost of a grid interconnection, gas pipeline capacity, permits and reliability requirements, so it is not a like-for-like comparison.
 
 ## 7. What to take from this, and what not to
@@ -106,6 +128,6 @@ This excludes the cost of a grid interconnection, gas pipeline capacity, permits
 * Flexible scheduling is worth roughly **2 to 5% of energy cost** under the 2025 price pattern, with strongly diminishing returns above 20%.
 * **Price and grid stress only partly line up.** The lowest-cost schedule cuts draw at the CAISO peak by about 10 MW, but it pushes the facility's own peak to the full 100 MW.
   The lowest-peak schedule at 30% flexible ends up drawing 85.9 MW at the CAISO peak hour, *more* than the baseline's 79.0 MW. Flattening a site's own peak does not protect the grid's peak hour.
-* **A connection smaller than about 86 MW is infeasible** under these rules, even with 30% flexible work.
+* **A connection smaller than about 86 MW is infeasible** under these rules, even with 30% flexible work (86 MW is just feasible at 30%).
 * **Limits of the evidence:** synthetic load; one year and one random draw; wholesale day-ahead price only (no demand charges, retail rates, or real-time prices); a site that does not move prices;
   generic gas-plant costs; hourly steps that ignore sub-hourly swings; and flexibility rules (backlog limits, 3× ceiling) that are our assumptions. The aggregate model also cannot say anything about local transmission upgrades.
